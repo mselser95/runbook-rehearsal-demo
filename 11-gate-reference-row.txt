@@ -6,7 +6,7 @@
   runbook-rehearsal-fresh            PASS  last rehearsal 0 day(s) ago (cadence 92)
   runbook-rehearsal-subject          PASS  the record rehearses THIS runbook (sha256 13c4bba06879)
   runbook-rehearsal-selfcheck        PASS  failure induced and confirmed by 4 direct observations: heartbeat frozen; nothing completing; backlog climbing; work claimed and uncompleted
-  runbook-rehearsal-attribution      PASS  null arm of 65s vs recovery in 20.2s: still broken without the procedure
+  runbook-rehearsal-attribution      PASS  null arm of 65s vs recovery in 18.9s: still broken without the procedure
   runbook-rehearsal-discriminated    PASS  5 steps, each with an attributed verdict
   runbook-rehearsal-outcome          PASS  5/5 steps reached their postcondition (s4-restart carry a dead argument -- a warning, not a failure)
    

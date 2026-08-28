@@ -10,7 +10,7 @@
     confirmed by              4 observations of the service (heartbeat frozen,
                               nothing completing, backlog climbing, work claimed)
     the null arm              65s, no procedure, still broken
-    the procedure             5 steps, recovery in 20.2s
+    the procedure             5 steps, recovery in 18.9s
     then one flag renamed     admin.py --job-id -> --job, one line
     the rehearsal             s3-quarantine: STALE-COMMAND-SILENT, exit 0, nothing quarantined
     which mechanism           the tool's flag manifest and its parse audit, both

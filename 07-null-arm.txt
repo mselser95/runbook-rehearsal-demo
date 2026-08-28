@@ -1,5 +1,5 @@
 == 7/13  The NULL ARM: the same failure, the same clock, no procedure at all
 
    waiting 60s and doing NOTHING. If the system recovers on its own, then every step of the runbook could 'succeed' and the rehearsal would be a measurement of time passing.
-   after 65s with no procedure: heartbeat_age=74.34s  processed_delta=0  queue=74  recovered_without_procedure=false
+   after 65s with no procedure: heartbeat_age=74.04s  processed_delta=0  queue=73  recovered_without_procedure=false
    still broken. Recovery after this point is attributable to the procedure and not to the clock.

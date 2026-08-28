@@ -1,5 +1,5 @@
 == 2/13  The service, and a CALIBRATION of the observer on a healthy system
 
    3 containers on network rbr-net; poison timeout = 0s
-   healthy baseline over 6s: processed_delta=6 (>0)   heartbeat_age=0.2s (<3)   queue=0   series published=6
+   healthy baseline over 6s: processed_delta=6 (>0)   heartbeat_age=0.1s (<3)   queue=0   series published=6
    the observer distinguishes a working consumer from a wedged one in the direction where the answer is already known

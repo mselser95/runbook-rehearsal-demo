@@ -8,6 +8,6 @@
                                        command: docker restart --time 5 rbr-worker
   s5-drain       PASS                  command ran and the postcondition held
   outcome: ALL-STEPS-PASSED   {"PASS": 4, "PASS-STALE-ARG": 1}
-   recovery took 20.2s, inside a null arm of 65s that showed no recovery at all
+   recovery took 18.9s, inside a null arm of 65s that showed no recovery at all
    evidence written: work/evidence-round1.json (rehearsal + self-check + null arm)
-   last successful rehearsal of this runbook: 2026-08-28T19:49:08Z  (0 days ago; cadence allows 92)
+   last successful rehearsal of this runbook: 2026-08-28T20:22:30Z  (0 days ago; cadence allows 92)

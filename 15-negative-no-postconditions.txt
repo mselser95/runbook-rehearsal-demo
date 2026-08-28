@@ -6,13 +6,13 @@ $ RBR_CONTROL=no-postconditions ./run-demo.sh    # exits 1
    python3 : Python 3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]
    redis   : redis:7.4.2   sha256:fbdbaea47b9ae4ecc2082ecdb4e1cea81e32176ffb1dcf643d422ad07427e5d9
    python  : python:3.12.9-slim-bookworm   sha256:48a11b7ba705fd53bf15248d1f94d36c39549903c5d59edcfa2f3f84126e7b44
-   ports 7931-7932 free; 0 rbr-* containers present; 38 other container(s) on this daemon, none of them touched
+   ports 7931-7932 free; 0 rbr-* containers and 0 rbr-* networks present; 36 other container(s) on this daemon, none of them touched
 
    RBR_CONTROL=no-postconditions -- this is a NEGATIVE run and is expected to exit non-zero.
 
 == 2/13  The service, and a CALIBRATION of the observer on a healthy system
    3 containers on network rbr-net; poison timeout = 0s
-   healthy baseline over 6s: processed_delta=6 (>0)   heartbeat_age=0.17s (<3)   queue=0   series published=6
+   healthy baseline over 6s: processed_delta=6 (>0)   heartbeat_age=0.18s (<3)   queue=0   series published=6
    the observer distinguishes a working consumer from a wedged one in the direction where the answer is already known
 
 == 3/13  What the policy asks for, and what checks it today
@@ -55,12 +55,12 @@ $ RBR_CONTROL=no-postconditions ./run-demo.sh    # exits 1
 
 == 6/13  Induce the failure -- and the SELF-CHECK that it took effect
    LPUSH returned 1 -- that is the new list length. It is ACCEPTANCE of a submission and says NOTHING about the consumer having picked it up.
-   heartbeat_age=8.73s   processed_delta=0 over 4s   queue_delta=4   inflight=1
+   heartbeat_age=9.36s   processed_delta=0 over 4s   queue_delta=4   inflight=1
    confirmed by 4 direct observations of the SERVICE, not by the exit code of the thing that submitted the fault
 
 == 7/13  The NULL ARM: the same failure, the same clock, no procedure at all
    waiting 60s and doing NOTHING. If the system recovers on its own, then every step of the runbook could 'succeed' and the rehearsal would be a measurement of time passing.
-   after 66s with no procedure: heartbeat_age=74.17s  processed_delta=0  queue=73  recovered_without_procedure=false
+   after 65s with no procedure: heartbeat_age=74.69s  processed_delta=0  queue=74  recovered_without_procedure=false
    still broken. Recovery after this point is attributable to the procedure and not to the clock.
 
 == 8/13  REHEARSE the runbook, step by step, asserting each postcondition
@@ -73,6 +73,6 @@ $ RBR_CONTROL=no-postconditions ./run-demo.sh    # exits 1
   s5-done           PASS                  naive mode: no postcondition; judged on exit status alone
   outcome: ALL-STEPS-PASSED   {"PASS": 5}
    the harness reported: ALL-STEPS-PASSED  (exit 0)
-   the SERVICE, at that same moment: heartbeat_age=12.48s  processed_delta=0 over 6s  queue=92
+   the SERVICE, at that same moment: heartbeat_age=12.57s  processed_delta=0 over 6s  queue=93
 
-!! RBR_CONTROL=no-postconditions: five commands, five exit codes of 0, ALL-STEPS-PASSED -- and the consumer is still wedged (heartbeat_age=12.48s, nothing processed in 6s, 92 jobs backed up). Every command in this runbook is CORRECT. The defect is that not one of them asserts anything about the system, and a step that cannot fail cannot pass either. NOT PROVEN: that the commands are wrong; they are not, and that is what makes this the shape that survives review.
+!! RBR_CONTROL=no-postconditions: five commands, five exit codes of 0, ALL-STEPS-PASSED -- and the consumer is still wedged (heartbeat_age=12.57s, nothing processed in 6s, 93 jobs backed up). Every command in this runbook is CORRECT. The defect is that not one of them asserts anything about the system, and a step that cannot fail cannot pass either. NOT PROVEN: that the commands are wrong; they are not, and that is what makes this the shape that survives review.

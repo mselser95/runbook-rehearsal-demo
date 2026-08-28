@@ -125,7 +125,14 @@ ALL_C="$(docker ps -a --format '{{.Names}}' 2>/dev/null || true)"
 OURS="$(count_out "$ALL_C" '^rbr-')"
 OTHERS=$(( $(printf '%s\n' "$ALL_C" | grep -c . || true) - OURS ))
 [ "$OURS" -eq 0 ] || fail "${OURS} rbr-* container(s) already exist. Run ./teardown.sh: adopting a leftover would make this run a report about code that is not in this repo."
-note "ports ${PORT_REDIS}-${PORT_METRICS} free; 0 rbr-* containers present; ${OTHERS} other container(s) on this daemon, none of them touched"
+# The NETWORK too, and it was missing from the first version of this preflight:
+# `docker network create … || true` below would silently adopt a leftover
+# rbr-net from an aborted run. teardown.sh already COUNTS rbr-* networks, so the
+# asymmetry was visible in this repo's own teardown output and nowhere else --
+# a resource the cleanup knows about and the setup does not.
+OURN="$(count_out "$(docker network ls --format '{{.Name}}' 2>/dev/null || true)" "^${NET}\$")"
+[ "${OURN:-0}" -eq 0 ] || fail "the docker network ${NET} already exists. Run ./teardown.sh rather than letting this run adopt it: a network from an aborted run may have containers still attached that this preflight cannot see."
+note "ports ${PORT_REDIS}-${PORT_METRICS} free; 0 rbr-* containers and 0 rbr-* networks present; ${OTHERS} other container(s) on this daemon, none of them touched"
 
 if [ -n "$CONTROL" ]; then
   printf '\n\033[1;33m   RBR_CONTROL=%s -- this is a NEGATIVE run and is expected to exit non-zero.\033[0m\n' "$CONTROL"
@@ -241,10 +248,17 @@ if [ "$CONTROL" = "dead-citation" ]; then
   sed '/rbr_deadletter_depth %d/d; /HELP rbr_deadletter_depth/d' "${HERE}/service/worker.py" \
     > "${WORK}/app/worker.py"
   docker restart --timeout 5 "$C_WORKER" >/dev/null
-  # `if ...; then break; fi`, never `obs && break`. Under `set -e` a bare
-  # `A && break` aborts the script the first time A fails, which is every
-  # iteration before the container is back -- the loop would exist and never
-  # execute more than once.
+  # `if ...; then break; fi` rather than `obs && break`, and the reason is NOT
+  # the one an earlier version of this comment gave. It claimed `A && B` aborts
+  # under `set -e` when A fails. MEASURED on bash 5.3.15, that is FALSE: errexit
+  # exempts every command in an && list except the one after the final `&&`, so
+  # `false && break` inside a loop is harmless and the loop runs to completion.
+  # The real hazard of the form is different and narrower: an `A && B` that is
+  # the LAST command of a script or function silently makes it exit 1 when A is
+  # false. The `if` form is kept because it is clearer, not because the other
+  # one is broken -- and the wrong justification is recorded here rather than
+  # quietly deleted, since a confident comment that does not survive being run
+  # is precisely this repository's subject.
   for _ in $(seq 1 40); do if obs >/dev/null 2>&1; then break; fi; sleep 1; done
   DOC_ROOT="${WORK}/decayed-docs"
   note "RBR_CONTROL=dead-citation: the #who-to-page anchor was removed from references.md and the consumer no longer publishes rbr_deadletter_depth"

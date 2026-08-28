@@ -175,17 +175,17 @@ containers and one network, by name** — never `docker system prune`, never
 
 | Step / line | What it proves |
 |---|---|
-| `1/13` `ports 7931-7932 free; 0 rbr-* containers present; 38 other container(s) on this daemon, none of them touched` | Ownership. Adopting a leftover container would make the run a report about code that is not in this repo; reaching past the `rbr-` prefix would be a worse outage than the thing being cleaned. |
+| `1/13` `ports 7931-7932 free; 0 rbr-* containers and 0 rbr-* networks present; 36 other container(s) on this daemon, none of them touched` | Ownership. Adopting a leftover container would make the run a report about code that is not in this repo; reaching past the `rbr-` prefix would be a worse outage than the thing being cleaned. |
 | `1/13` `redis:7.4.2 sha256:fbdbaea4…` / `python:3.12.9-slim-bookworm sha256:48a11b7b…` | Every timing below is a measurement of **one** redis and **one** python under one kernel. `tier-policy.yaml`'s `gate_tooling_pinned: immutable_identifier` — a tag is a label its owner can move. |
-| `2/13` `healthy baseline over 6s: processed_delta=6 (>0) heartbeat_age=0.22s (<3) queue=0` | **The detector calibrated on a known-good case, first.** A "no findings" from an instrument that has never been shown to find anything is silence. This is the direction where the answer is known before it is asked. |
+| `2/13` `healthy baseline over 6s: processed_delta=6 (>0) heartbeat_age=0.1s (<3) queue=0` | **The detector calibrated on a known-good case, first.** A "no findings" from an instrument that has never been shown to find anything is silence. This is the direction where the answer is known before it is asked. |
 | `3/13` `59 distinct rows; 'runbook-citations-resolve' appears 5 times` / `grep -ci rehears -> 0` | The gap, measured rather than asserted. Half of §10's Row line is enforced; the other half is not. The run also fails outright if the policy key or the Row line has moved — a claim about somebody else's file that nothing re-checks is the same defect this demo is about. |
 | `4/13` `11/11 as expected, 0 mismatches` | The **verdict classifier** on eleven cases whose answers are known before it is run — including `obs-11`, where a flag is missing from the tool's interface and the step *still worked*, which must NOT be reported as a failure. A detector that cries wolf gets widened until it is gone. |
 | `4/13` `zero cases exits 2, not 0` | Zero-inputs and zero-findings get **different exit codes**. Otherwise a broken glob is a green rehearsal. |
 | `5/13` `7 citations checked, 0 dead` | §10's own Row question, asked of the runbook's whole citation set and answered against a **live scrape**, not a manifest. |
 | `6/13` `LPUSH returned 1 -- that is the new list length` | Named explicitly because it is the trap: `LPUSH` returning a length is **acceptance of a submission**. It says nothing about the consumer having picked the job up. |
-| `6/13` `heartbeat_age=9.02s processed_delta=0 over 4s queue_delta=4 inflight=1` | **The self-check.** Four direct observations *of the service*, polled to a deadline. Without this, the entire runbook would be rehearsed against a healthy system and five green steps would mean nothing. |
-| `7/13` `after 65s with no procedure: heartbeat_age=74.34s processed_delta=0 queue=74 recovered_without_procedure=false` | **The null arm** — the answer to *"what would still pass if every assertion I wrote held?"*. Every step can reach its postcondition while the runbook causes nothing, if the failure heals on its own. This is the control that excludes it. |
-| `8/13` `s1…s5` all `PASS`, `outcome: ALL-STEPS-PASSED`, `recovery took 20.2s` | The procedure works against the failure it documents, and the recovery is **inside** a 65-second window in which nothing recovered without it. |
+| `6/13` `heartbeat_age=8.77s processed_delta=0 over 4s queue_delta=4 inflight=1` | **The self-check.** Four direct observations *of the service*, polled to a deadline. Without this, the entire runbook would be rehearsed against a healthy system and five green steps would mean nothing. |
+| `7/13` `after 65s with no procedure: heartbeat_age=74.04s processed_delta=0 queue=73 recovered_without_procedure=false` | **The null arm** — the answer to *"what would still pass if every assertion I wrote held?"*. Every step can reach its postcondition while the runbook causes nothing, if the failure heals on its own. This is the control that excludes it. |
+| `8/13` `s1…s5` all `PASS`, `outcome: ALL-STEPS-PASSED`, `recovery took 18.9s` | The procedure works against the failure it documents, and the recovery is **inside** a 65-second window in which nothing recovered without it. |
 | `8/13` `s4-restart  PASS-STALE-ARG  --time is not in the tool's accepted flags` | **Not planted.** `docker restart --time` was docker's flag; it is deprecated in favour of `--timeout`; it still works and prints a warning nobody reads. The harness found it in this demo's own runbook. A warning, not a failure — and the distinction is the whole point. |
 | `9/13` `deployed flags now: --job --reason` | The decay: **one line** renamed in the deployed tool. Not a test, not a build, not a signal anywhere else. |
 | `9/13` `s3-quarantine  STALE-COMMAND-SILENT … exit 0, postcondition unmet, and the tool does not accept --job-id (it accepts --job, --reason)` | Caught, with the **step named and the exact command printed**. Note the exit code: **0**. Nothing about that command's execution was wrong. |
@@ -209,7 +209,7 @@ containers and one network, by name** — never `docker system prune`, never
                                        command: docker restart --time 5 rbr-worker
   s5-drain       PASS                  command ran and the postcondition held
   outcome: ALL-STEPS-PASSED   {"PASS": 4, "PASS-STALE-ARG": 1}
-   recovery took 20.2s, inside a null arm of 65s that showed no recovery at all
+   recovery took 18.9s, inside a null arm of 65s that showed no recovery at all
 
 == 9/13  DECAY: rename a flag the runbook uses, and rehearse again
    deployed flags now: --job --reason
@@ -297,7 +297,7 @@ scripts it and ticks the "runbooks are now executable" box.
   s5-done           PASS   naive mode: no postcondition; judged on exit status alone
   outcome: ALL-STEPS-PASSED   {"PASS": 5}
    the harness reported: ALL-STEPS-PASSED  (exit 0)
-   the SERVICE, at that same moment: heartbeat_age=12.48s  processed_delta=0 over 6s  queue=92
+   the SERVICE, at that same moment: heartbeat_age=12.57s  processed_delta=0 over 6s  queue=93
 
 !! RBR_CONTROL=no-postconditions: five commands, five exit codes of 0, ALL-STEPS-PASSED
    -- and the consumer is still wedged. Every command in this runbook is CORRECT.
@@ -335,7 +335,7 @@ credited to a document, and every number in the evidence would be true.
 The control turns on the consumer's poison timeout:
 
 ```
-   after 65s with no procedure: heartbeat_age=1.0s  processed_delta=5  queue=0
+   after 65s with no procedure: heartbeat_age=0.79s  processed_delta=5  queue=0
                                 recovered_without_procedure=true
 
 !! RBR_CONTROL=self-healing: the system recovered WITHOUT the procedure after 65s.

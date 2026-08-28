@@ -170,7 +170,8 @@ def main():
         rec["has_postcondition"] = True
         rec["expect"] = pc["expect"]
         rec["says"] = (pc.get("says") or "").strip()
-        deadline = time.time() + float(pc.get("timeout_s", 20))
+        poll_started = time.time()
+        deadline = poll_started + float(pc.get("timeout_s", 20))
         met, polls, last_obs, perr = False, 0, None, None
         # A step may need a different observation from the default snapshot --
         # a DERIVATIVE, for instance, which no single sample can carry.
@@ -196,7 +197,14 @@ def main():
         rec["postcondition_met"] = met
         rec["met_at"] = round(time.time(), 3) if met else None
         rec["postcondition_polls"] = polls
-        rec["postcondition_s"] = round(float(pc.get("timeout_s", 20)) if not met else 0, 2)
+        # MEASURED, not the configured budget. An earlier version of this line
+        # recorded `timeout_s` here under a name that reads as an elapsed time,
+        # so the evidence file carried a number that looked like a measurement
+        # and was a setting. Nothing consumed it, which is the only reason it
+        # was harmless; the field is now what its name says, and the budget is
+        # recorded separately under its own name.
+        rec["postcondition_waited_s"] = round(time.time() - poll_started, 2)
+        rec["postcondition_timeout_s"] = float(pc.get("timeout_s", 20))
         rec["probe_ok"] = last_obs is not None and (perr is None or met)
         if perr and not met:
             rec["probe_error"] = perr

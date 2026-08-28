@@ -1,5 +1,5 @@
 == 6/13  Induce the failure -- and the SELF-CHECK that it took effect
 
    LPUSH returned 1 -- that is the new list length. It is ACCEPTANCE of a submission and says NOTHING about the consumer having picked it up.
-   heartbeat_age=8.97s   processed_delta=0 over 4s   queue_delta=4   inflight=1
+   heartbeat_age=8.77s   processed_delta=0 over 4s   queue_delta=4   inflight=1
    confirmed by 4 direct observations of the SERVICE, not by the exit code of the thing that submitted the fault

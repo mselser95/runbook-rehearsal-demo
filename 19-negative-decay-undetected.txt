@@ -6,7 +6,7 @@ $ RBR_CONTROL=decay-undetected ./run-demo.sh    # exits 1
    python3 : Python 3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]
    redis   : redis:7.4.2   sha256:fbdbaea47b9ae4ecc2082ecdb4e1cea81e32176ffb1dcf643d422ad07427e5d9
    python  : python:3.12.9-slim-bookworm   sha256:48a11b7ba705fd53bf15248d1f94d36c39549903c5d59edcfa2f3f84126e7b44
-   ports 7931-7932 free; 0 rbr-* containers present; 40 other container(s) on this daemon, none of them touched
+   ports 7931-7932 free; 0 rbr-* containers and 0 rbr-* networks present; 36 other container(s) on this daemon, none of them touched
 
    RBR_CONTROL=decay-undetected -- this is a NEGATIVE run and is expected to exit non-zero.
 
@@ -55,12 +55,12 @@ $ RBR_CONTROL=decay-undetected ./run-demo.sh    # exits 1
 
 == 6/13  Induce the failure -- and the SELF-CHECK that it took effect
    LPUSH returned 1 -- that is the new list length. It is ACCEPTANCE of a submission and says NOTHING about the consumer having picked it up.
-   heartbeat_age=9.6s   processed_delta=0 over 4s   queue_delta=4   inflight=1
+   heartbeat_age=8.41s   processed_delta=0 over 4s   queue_delta=4   inflight=1
    confirmed by 4 direct observations of the SERVICE, not by the exit code of the thing that submitted the fault
 
 == 7/13  The NULL ARM: the same failure, the same clock, no procedure at all
    waiting 60s and doing NOTHING. If the system recovers on its own, then every step of the runbook could 'succeed' and the rehearsal would be a measurement of time passing.
-   after 65s with no procedure: heartbeat_age=75.04s  processed_delta=0  queue=74  recovered_without_procedure=false
+   after 65s with no procedure: heartbeat_age=73.87s  processed_delta=0  queue=73  recovered_without_procedure=false
    still broken. Recovery after this point is attributable to the procedure and not to the clock.
 
 == 8/13  REHEARSE the runbook, step by step, asserting each postcondition
@@ -72,14 +72,14 @@ $ RBR_CONTROL=decay-undetected ./run-demo.sh    # exits 1
                                        command: docker restart --time 5 rbr-worker
   s5-drain       PASS                  command ran and the postcondition held
   outcome: ALL-STEPS-PASSED   {"PASS": 4, "PASS-STALE-ARG": 1}
-   recovery took 19.8s, inside a null arm of 65s that showed no recovery at all
+   recovery took 18.5s, inside a null arm of 65s that showed no recovery at all
    evidence written: work/evidence-round1.json (rehearsal + self-check + null arm)
-   last successful rehearsal of this runbook: 2026-08-28T20:02:51Z  (0 days ago; cadence allows 92)
+   last successful rehearsal of this runbook: 2026-08-28T20:35:59Z  (0 days ago; cadence allows 92)
 
 == 9/13  DECAY: rename a flag the runbook uses, and rehearse again
    renaming admin.py's --job-id to --job. One line, in the deployed copy under work/app/. Nothing else changes: not the runbook, not the service's behaviour, not a test, not a build.
    deployed flags now: --job --reason 
-   the same failure, confirmed again: heartbeat_age=8.92s  processed_delta=0  inflight=1
+   the same failure, confirmed again: heartbeat_age=9.03s  processed_delta=0  inflight=1
    RBR_CONTROL=decay-undetected: the classifier is replaced by 'exit code 0 means the step worked' (RBR_BLIND=1), which is what a rehearsal harness that trusts exit codes already is.
   step           verdict               evidence
   s1-confirm     PASS                  RBR_BLIND=1: exit code only

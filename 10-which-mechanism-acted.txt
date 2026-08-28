@@ -6,7 +6,7 @@
        accepted: --job --reason 
        passed by the runbook: --job-id --reason
      observation 2 -- the tool's audit of what it PARSED:
-       {"cmd":"quarantine","parsed":{"job":null,"reason":"poison-stall"},"result":{"quarantined":0},"ts":1787946563.939}
+       {"cmd":"quarantine","parsed":{"job":null,"reason":"poison-stall"},"result":{"quarantined":0},"ts":1787948565.992}
      the reason landed; the job id did not. The argument was DROPPED, not refused.
    
    Now the OTHER cause, with the runbook untouched: revert the flag rename and
@@ -19,7 +19,7 @@
                                        command: docker exec rbr-worker python3 /app/admin.py quarantine --job-id=job-poison-2 --reason=poison-stall
   outcome: FINDINGS   {"INEFFECTIVE": 1, "PASS": 1}
    round 3, s3-quarantine verdict: INEFFECTIVE
-     audit: {"cmd":"quarantine","parsed":{"job_id":"job-poison-2","reason":"poison-stall"},"result":{"quarantined":1},"ts":1787946620.988}
+     audit: {"cmd":"quarantine","parsed":{"job_id":"job-poison-2","reason":"poison-stall"},"result":{"quarantined":1},"ts":1787948628.4}
      the tool was told the right thing, DID it, reported quarantined=1, and the state the runbook checks did not change.
    
      same symptom (exit 0, postcondition unmet), opposite verdicts:
