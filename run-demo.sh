@@ -181,6 +181,16 @@ note "the observer distinguishes a working consumer from a wedged one in the dir
 
 # =============================================================================
 say "3/13  What the policy asks for, and what checks it today"
+# The three framework files this step measures. They are a HARD requirement and
+# not an optional enrichment: step 3 is the demo's claim that a policy key is
+# enforced by nothing, and a run that could not read the policy has no business
+# making it. A "skipped, framework not found" line here would be the exact shape
+# this repository exists to name -- a check that reports green when it did not
+# run. If you are reading this on a machine without production-skills checked
+# out, clone it beside this repo (see the README's prerequisites).
+for f in "$POLICY" "$DIMS" "$PROBE"; do
+  [ -f "$f" ] || fail "missing ${f}. Step 3/13 MEASURES the gap this demo cashes -- which rows the standard probe emits and which words never appear in it -- and it is not skippable: a run that could not read the policy cannot claim the policy is unenforced. Clone github.com/<your org>/production-skills so that ${POLICY%/*} exists, or delete this step and the README's gap section with it."
+done
 POL_LINE="$(grep -nE 'runbooks: \{ *required' "$POLICY" || true)"
 [ -n "$POL_LINE" ] || fail "tier-policy.yaml no longer contains the runbooks key this demo cashes"
 note "tier-policy.yaml:${POL_LINE}"

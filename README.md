@@ -137,9 +137,18 @@ the reason the demo can ask *which mechanism acted*:
 ## Run it
 
 **Prerequisites.** `docker`, `python3` with PyYAML, `curl`, `shasum`, `lsof`.
-Nothing else. The service code uses **no third-party packages at all** — the
-Redis protocol is ten lines of `socket` in `service/resp.py`, because every
-dependency is a pin to maintain and a fetch to fail on a clean clone.
+The service code itself uses **no third-party packages at all** — the Redis
+protocol is ten lines of `socket` in `service/resp.py`, because every dependency
+is a pin to maintain and a fetch to fail on a clean clone.
+
+**One more, and it is a hard one:** step `3/13` measures the framework's own
+files — `_shared/tier-policy.yaml`, `_shared/dimensions.md` and
+`_shared/probes/verify-standard.sh` — and expects them at
+`~/dev/personal/production-skills/`. Without them the run **stops** rather than
+skipping the step. That is deliberate: step 3 is where the demo claims a policy
+key is enforced by nothing, and a run that could not read the policy has no
+business making that claim. A "skipped, framework not found" line would be the
+exact shape this repository exists to name.
 
 ```bash
 ./run-demo.sh                                   # exits 0
