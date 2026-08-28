@@ -1,0 +1,25 @@
+== 12/13  The gate's NON-VACUITY: each predicate removed, on the same bytes
+
+  P   fixture                          normal   P off    direction
+  P0  case-01-citation-dead            FAIL     PASS     FLIP     ok
+  P0  case-05-record-old               FAIL     FAIL     NO-FLIP  ok
+  P1  case-03-prose-step               FAIL     PASS     FLIP     ok
+  P1  case-01-citation-dead            FAIL     FAIL     NO-FLIP  ok
+  P2  case-05-record-old               FAIL     PASS     FLIP     ok
+  P2  case-06-different-revision       FAIL     FAIL     NO-FLIP  ok
+  P3  case-06-different-revision       FAIL     PASS     FLIP     ok
+  P3  case-05-record-old               FAIL     FAIL     NO-FLIP  ok
+  P4  case-07-no-selfcheck             FAIL     PASS     FLIP     ok
+  P4  case-10-no-null-arm              FAIL     FAIL     NO-FLIP  ok
+  P5  case-10-no-null-arm              FAIL     PASS     FLIP     ok
+  P5  case-07-no-selfcheck             FAIL     FAIL     NO-FLIP  ok
+  P6  case-13-naive-mode               FAIL     PASS     FLIP     ok
+  P6  case-16-stale-runbook            FAIL     FAIL     NO-FLIP  ok
+  P7  case-16-stale-runbook            FAIL     PASS     FLIP     ok
+  P7  case-13-naive-mode               FAIL     FAIL     NO-FLIP  ok
+      case-14 / case-15                FAIL     FAIL     MULTI    16 removals, none laundered a two-fault fixture
+  -   case-00-good                     PASS     -        BASELINE ok
+  -   case-17-pass-stale-arg           PASS     -        BASELINE ok
+  -   case-19-declined-ratified        NA       -        BASELINE ok
+  35 cases, 0 unexpected verdict(s)
+  NON-VACUITY OK -- each of the 8 predicates flips its own fixture and only its own

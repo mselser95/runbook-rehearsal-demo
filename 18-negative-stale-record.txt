@@ -1,0 +1,136 @@
+$ RBR_CONTROL=stale-record ./run-demo.sh    # exits 1
+
+
+== 1/13  Preflight: tools, pins, ports, and a clean slate that is only OURS
+   docker  : 29.3.1
+   python3 : Python 3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]
+   redis   : redis:7.4.2   sha256:fbdbaea47b9ae4ecc2082ecdb4e1cea81e32176ffb1dcf643d422ad07427e5d9
+   python  : python:3.12.9-slim-bookworm   sha256:48a11b7ba705fd53bf15248d1f94d36c39549903c5d59edcfa2f3f84126e7b44
+   ports 7931-7932 free; 0 rbr-* containers present; 38 other container(s) on this daemon, none of them touched
+
+   RBR_CONTROL=stale-record -- this is a NEGATIVE run and is expected to exit non-zero.
+
+== 2/13  The service, and a CALIBRATION of the observer on a healthy system
+   3 containers on network rbr-net; poison timeout = 0s
+   healthy baseline over 6s: processed_delta=6 (>0)   heartbeat_age=0.22s (<3)   queue=0   series published=6
+   the observer distinguishes a working consumer from a wedged one in the direction where the answer is already known
+
+== 3/13  What the policy asks for, and what checks it today
+   tier-policy.yaml:758:  runbooks: { required: true, exercise_cadence: quarterly }
+   dimensions.md:542:runbooks tested or stale.
+   verify-standard.sh sha256 7337af82539e8cfebdeb3e186573539785b46357a3e8c3115ccafe81efd5b38b
+     59 distinct rows; 'runbook-citations-resolve' appears 5 times -- HALF the §10 Row question IS checked
+     grep -ci rehears        -> 0
+     grep -ci exercise_cadence -> 0
+     so: the citations half of §10's Row line is enforced, and the EXERCISE half is enforced by nothing
+
+== 4/13  CALIBRATION: the verdict classifier on cases whose answers are known
+  case                               expected               got                    
+  obs-01-pass-clean.json             PASS                   PASS                   
+  obs-02-pass-after-poll.json        PASS                   PASS                   
+  obs-03-stale-hard-no-container.jso STALE-COMMAND-HARD     STALE-COMMAND-HARD     
+  obs-04-stale-hard-unknown-subcomma STALE-COMMAND-HARD     STALE-COMMAND-HARD     
+  obs-05-stale-silent-renamed-flag.j STALE-COMMAND-SILENT   STALE-COMMAND-SILENT   
+  obs-06-ineffective-service-broken. INEFFECTIVE            INEFFECTIVE            
+  obs-07-command-failed-store-refuse COMMAND-FAILED         COMMAND-FAILED         
+  obs-08-no-postcondition.json       NO-POSTCONDITION       NO-POSTCONDITION       
+  obs-09-unchecked-probe-failed.json UNCHECKED              UNCHECKED              
+  obs-10-undiscriminated.json        UNDISCRIMINATED        UNDISCRIMINATED        
+  obs-11-pass-stale-arg.json         PASS-STALE-ARG         PASS-STALE-ARG         
+  11/11 as expected, 0 mismatches
+   zero cases exits 2, not 0 -- 'checked nothing' and 'found nothing' are different answers
+
+== 5/13  The runbook, and whether its citations RESOLVE
+   runbook/queue-wedged.yaml  sha256 13c4bba06879f2e2f54f10cdc52790e61d173c6290e9e6a09fcade7504b01fc0
+   5 steps, 5 of them with a postcondition -- the part that makes a rehearsal able to fail
+   scraped 6 series from the RUNNING service
+  metric  rbr_queue_depth                                OK     present in the live scrape
+  metric  rbr_jobs_processed_total                       OK     present in the live scrape
+  metric  rbr_worker_heartbeat_seconds                   OK     present in the live scrape
+  metric  rbr_deadletter_depth                           OK     present in the live scrape
+  doc     runbook/references.md#queue-keys               OK     anchor declared in runbook/references.md
+  doc     runbook/references.md#deadletter-policy        OK     anchor declared in runbook/references.md
+  doc     runbook/references.md#who-to-page              OK     anchor declared in runbook/references.md
+  7 citations checked, 0 dead
+
+== 6/13  Induce the failure -- and the SELF-CHECK that it took effect
+   LPUSH returned 1 -- that is the new list length. It is ACCEPTANCE of a submission and says NOTHING about the consumer having picked it up.
+   heartbeat_age=9.07s   processed_delta=0 over 4s   queue_delta=4   inflight=1
+   confirmed by 4 direct observations of the SERVICE, not by the exit code of the thing that submitted the fault
+
+== 7/13  The NULL ARM: the same failure, the same clock, no procedure at all
+   waiting 60s and doing NOTHING. If the system recovers on its own, then every step of the runbook could 'succeed' and the rehearsal would be a measurement of time passing.
+   after 65s with no procedure: heartbeat_age=74.38s  processed_delta=0  queue=74  recovered_without_procedure=false
+   still broken. Recovery after this point is attributable to the procedure and not to the clock.
+
+== 8/13  REHEARSE the runbook, step by step, asserting each postcondition
+  step           verdict               evidence
+  s1-confirm     PASS                  command ran and the postcondition held
+  s2-identify    PASS                  command ran and the postcondition held
+  s3-quarantine  PASS                  command ran and the postcondition held
+  s4-restart     PASS-STALE-ARG        postcondition held, but --time is not in the tool's accepted flags -- the step worked DESPITE the runbook, and the next rename will not be so kind
+                                       command: docker restart --time 5 rbr-worker
+  s5-drain       PASS                  command ran and the postcondition held
+  outcome: ALL-STEPS-PASSED   {"PASS": 4, "PASS-STALE-ARG": 1}
+   recovery took 20.0s, inside a null arm of 65s that showed no recovery at all
+   evidence written: work/evidence-round1.json (rehearsal + self-check + null arm)
+   last successful rehearsal of this runbook: 2026-08-28T19:59:30Z  (0 days ago; cadence allows 92)
+
+== 9/13  DECAY: rename a flag the runbook uses, and rehearse again
+   renaming admin.py's --job-id to --job. One line, in the deployed copy under work/app/. Nothing else changes: not the runbook, not the service's behaviour, not a test, not a build.
+   deployed flags now: --job --reason 
+   the same failure, confirmed again: heartbeat_age=8.55s  processed_delta=0  inflight=1
+  step           verdict               evidence
+  s1-confirm     PASS                  command ran and the postcondition held
+  s2-identify    PASS                  command ran and the postcondition held
+  s3-quarantine  STALE-COMMAND-SILENT  exit 0, postcondition unmet, and the tool does not accept --job-id (it accepts --job, --reason) -- the argument was DROPPED, silently
+                                       command: docker exec rbr-worker python3 /app/admin.py quarantine --job-id=job-poison-2 --reason=poison-stall
+  s4-restart     PASS-STALE-ARG        postcondition held, but --time is not in the tool's accepted flags -- the step worked DESPITE the runbook, and the next rename will not be so kind
+                                       command: docker restart --time 5 rbr-worker
+  s5-drain       INEFFECTIVE           exit 0, every flag the command passes is accepted, and the system did not reach the required state -- the SERVICE, not the runbook
+                                       command: python3 scripts/observe.py --what snapshot
+  outcome: FINDINGS   {"INEFFECTIVE": 1, "PASS": 2, "PASS-STALE-ARG": 1, "STALE-COMMAND-SILENT": 1}
+   caught. Step: s3-quarantine
+   The exact command that no longer works:
+     docker exec rbr-worker python3 /app/admin.py quarantine --job-id=job-poison-2 --reason=poison-stall
+
+== 10/13  WHICH MECHANISM ACTED: two decays, one symptom, opposite causes
+   Step s3-quarantine exited 0, printed a cheerful line, and did not reach its postcondition. That is ALSO what a broken service looks like. Two direct observations separate them.
+   
+     observation 1 -- the tool's own declared interface:
+       accepted: --job --reason 
+       passed by the runbook: --job-id --reason
+     observation 2 -- the tool's audit of what it PARSED:
+       {"cmd":"quarantine","parsed":{"job":null,"reason":"poison-stall"},"result":{"quarantined":0},"ts":1787947186.609}
+     the reason landed; the job id did not. The argument was DROPPED, not refused.
+   
+   Now the OTHER cause, with the runbook untouched: revert the flag rename and
+   change where the tool WRITES (rbr:deadletter -> rbr:deadletter:v2), which is a
+   service change, not a runbook change.
+   deployed flags now: --job-id --reason   (the runbook's flags are accepted again)
+  step           verdict               evidence
+  s2-identify    PASS                  command ran and the postcondition held
+  s3-quarantine  INEFFECTIVE           exit 0, every flag the command passes is accepted, and the system did not reach the required state -- the SERVICE, not the runbook
+                                       command: docker exec rbr-worker python3 /app/admin.py quarantine --job-id=job-poison-2 --reason=poison-stall
+  outcome: FINDINGS   {"INEFFECTIVE": 1, "PASS": 1}
+   round 3, s3-quarantine verdict: INEFFECTIVE
+     audit: {"cmd":"quarantine","parsed":{"job_id":"job-poison-2","reason":"poison-stall"},"result":{"quarantined":1},"ts":1787947250.058}
+     the tool was told the right thing, DID it, reported quarantined=1, and the state the runbook checks did not change.
+   
+     same symptom (exit 0, postcondition unmet), opposite verdicts:
+       round 2  STALE-COMMAND-SILENT   flag absent from the tool's interface   -> fix the RUNBOOK
+       round 3  INEFFECTIVE            every flag accepted, audit shows it acted -> fix the SERVICE
+
+== 11/13  The gate: a reference runbook_rehearsal row over this run's own evidence
+   RBR_CONTROL=stale-record: the runbook was edited AFTER it was rehearsed -- a one-line clarification, the kind nobody re-rehearses for.
+   over the round-1 evidence (the runbook as it was, before the decay):
+  runbook-citations-resolve          PASS  7/7 citations resolve
+  runbook-executable                 PASS  5 steps, each with a command and a postcondition
+  runbook-rehearsal-fresh            PASS  last rehearsal 0 day(s) ago (cadence 92)
+  runbook-rehearsal-subject          FAIL  the record rehearsed 13c4bba06879; the runbook in the tree is ddcac2ef4148. Fresh in time, stale in content -- the runbook was edited after it was last exercised
+  runbook-rehearsal-selfcheck        PASS  failure induced and confirmed by 4 direct observations: heartbeat frozen; nothing completing; backlog climbing; work claimed and uncompleted
+  runbook-rehearsal-attribution      PASS  null arm of 65s vs recovery in 20.0s: still broken without the procedure
+  runbook-rehearsal-discriminated    PASS  5 steps, each with an attributed verdict
+  runbook-rehearsal-outcome          PASS  5/5 steps reached their postcondition (s4-restart carry a dead argument -- a warning, not a failure)
+
+!! RBR_CONTROL=stale-record: the record is 0 days old -- as fresh as any record can be -- and it rehearsed a runbook that is no longer the one in the tree. `exercise_cadence: quarterly` is satisfied; the runbook is not exercised. NOT PROVEN: that the edit MATTERED. It was a comment. A content hash cannot tell a comment from a renamed flag, and treating both as stale is the conservative direction, not the accurate one.

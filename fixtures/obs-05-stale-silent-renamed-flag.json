@@ -1,0 +1,22 @@
+{
+  "command": "docker exec rbr-worker python3 /app/admin.py quarantine --job-id=job-abc --reason=poison-stall",
+  "expected_verdict": "STALE-COMMAND-SILENT",
+  "flags_used": [
+    "--job-id",
+    "--reason"
+  ],
+  "has_postcondition": true,
+  "interface_flags": [
+    "--job",
+    "--reason"
+  ],
+  "interface_probed": true,
+  "note": "THE case this demo exists for. Exit 0, a cheerful line on stdout, the flag silently dropped, and the system exactly as broken as before. Discriminated by the tool's own flag manifest, not guessed.",
+  "postcondition_met": false,
+  "postcondition_polls": 15,
+  "probe_ok": true,
+  "rc": 0,
+  "stderr": "",
+  "stdout": "quarantined=0 reason=poison-stall\n",
+  "step": "s3-quarantine"
+}

@@ -1,0 +1,155 @@
+# THE RUNBOOK, written as something a machine can execute and therefore as
+# something a machine can find WRONG.
+#
+# A prose runbook says "quarantine the poison job and restart the consumer". A
+# person reading that at 3am supplies, from memory or from luck, the command,
+# the flag names, the container name, and the judgement about whether it worked.
+# Every one of those is a claim, every one of them decays independently, and
+# none of them is written down anywhere that anything checks.
+#
+# Each step below is: an INTENT (what a human needs to understand), a COMMAND
+# (the claim that decays), a POSTCONDITION (what the system must look like
+# afterwards, observed from the service), and an INTERFACE probe (how to ask the
+# tool what arguments it actually accepts). The postcondition is the part a
+# naively-scripted prose runbook does not have, and its absence is the single
+# defect that makes a rehearsal report success on a system that is still down.
+#
+# `timeout_s` on a postcondition is not patience. `docker restart` returns when
+# the daemon has restarted the container -- ACCEPTANCE -- and the consumer being
+# back in its loop is a later, different fact. A step that asserted the exit code
+# of `docker restart` would be asserting the submission.
+
+id: queue-wedged
+title: "rbr-worker wedged: queue depth climbing, processed counter flat"
+owner: platform-oncall
+severity: sev2
+symptom: >
+  rbr_queue_depth rising monotonically while rbr_jobs_processed_total is flat
+  and rbr_worker_heartbeat_seconds has stopped advancing.
+
+# Everything this runbook points at. dimensions.md §10's Row line asks whether
+# runbook citations RESOLVE; these are the targets that question is about.
+cites:
+  - kind: metric
+    id: rbr_queue_depth
+  - kind: metric
+    id: rbr_jobs_processed_total
+  - kind: metric
+    id: rbr_worker_heartbeat_seconds
+  - kind: metric
+    id: rbr_deadletter_depth
+  - kind: doc
+    id: runbook/references.md#queue-keys
+  - kind: doc
+    id: runbook/references.md#deadletter-policy
+  - kind: doc
+    id: runbook/references.md#who-to-page
+
+steps:
+  - id: s1-confirm
+    intent: >
+      Confirm the symptom before touching anything. A consumer that is merely
+      SLOW and a consumer that is WEDGED produce the same first screenshot; the
+      difference is a derivative, so take two samples and look at the deltas.
+    command: "python3 scripts/observe.py --what snapshot"
+    interface:
+      probe: "python3 scripts/observe.py --help 2>/dev/null | grep -oE '\\-\\-[a-z][a-z-]+' | sort -u"
+      flags_used: ["--what"]
+    postcondition:
+      probe: "python3 scripts/observe.py --what trend --seconds 5"
+      expect: "o['heartbeat_age'] >= 4 and o['processed_delta'] == 0 and o['queue_delta'] > 0"
+      timeout_s: 20
+      says: >
+        The heartbeat has stopped, nothing completed during the window, and the
+        backlog grew. That triple is the incident; any two of them alone are not.
+
+  - id: s2-identify
+    intent: >
+      Find the job the consumer is stuck on. It is the one sitting in the
+      in-flight list -- claimed by a consumer, never completed.
+    command: "docker exec rbr-worker python3 /app/admin.py inflight --format=json"
+    interface:
+      probe: "docker exec rbr-worker python3 /app/admin.py flags inflight"
+      flags_used: ["--format"]
+    capture:
+      name: JOB_ID
+      from: stdout
+      json_path: "jobs.0.id"
+    postcondition:
+      expect: "o['inflight'] == 1"
+      timeout_s: 10
+      says: >
+        Exactly one job is claimed and uncompleted, and we now have its id. If
+        this were zero the diagnosis is wrong and the rest of the runbook is
+        about a different incident.
+
+  - id: s3-quarantine
+    intent: >
+      Move the poison job to the dead-letter list BEFORE restarting anything.
+      The consumer recovers in-flight work on boot (see
+      references.md#queue-keys), so a restart with the job still in flight hands
+      the same job straight back and re-wedges it.
+    command: "docker exec rbr-worker python3 /app/admin.py quarantine --job-id=${JOB_ID} --reason=poison-stall"
+    interface:
+      probe: "docker exec rbr-worker python3 /app/admin.py flags quarantine"
+      flags_used: ["--job-id", "--reason"]
+    postcondition:
+      # DEAD_BASELINE, not `>= 1`. The dead-letter list is a holding area that
+      # nothing drains, so it may already hold jobs from an earlier incident and
+      # an absolute threshold would be satisfied by history. What this step
+      # claims is that one MORE job arrived there.
+      expect: "o['inflight'] == 0 and o['deadletter'] >= DEAD_BASELINE + 1"
+      timeout_s: 12
+      says: >
+        The job left the in-flight list and arrived in the dead-letter list.
+        `quarantined=1` on stdout is the TOOL's account of itself; these two
+        lengths are the store's.
+
+  - id: s4-restart
+    intent: >
+      Restart the consumer so it picks up work again.
+    command: "docker restart --time 5 rbr-worker"
+    interface:
+      # docker's own help text IS its flag manifest, and reading it is the same
+      # direct observation the admin tool's `flags` subcommand provides. This
+      # step is left with `--time` ON PURPOSE and it is not a plant: `--time`
+      # was docker's flag, it is deprecated in favour of `--timeout`, it still
+      # works, and it prints a warning nobody reads. The rehearsal calls that
+      # PASS-STALE-ARG -- the step worked, and the runbook is carrying an
+      # argument that is one release away from being an error. A harness that
+      # reported only pass/fail would have nothing to say about it until the
+      # night it becomes a failure.
+      probe: "docker restart --help 2>/dev/null | grep -oE '\\-\\-[a-z][a-z-]+' | sort -u"
+      flags_used: ["--time"]
+    postcondition:
+      expect: "o['worker_starts'] >= START_BASELINE + 1 and o['heartbeat_age'] < 6"
+      timeout_s: 40
+      says: >
+        The process really restarted (its start counter advanced) AND it is back
+        in its loop (a fresh heartbeat). `docker restart` exiting 0 proves the
+        daemon accepted the request; neither of these is that.
+
+  - id: s5-drain
+    intent: >
+      Confirm the backlog is actually clearing. This is the step that says the
+      incident is over, and it is the one a prose runbook usually omits because
+      "it looked fine" is not a command.
+    command: "python3 scripts/observe.py --what snapshot"
+    interface:
+      # EVERY step declares an interface, including the ones that only read.
+      # The first green run of this demo left this block off, s5 was classified
+      # UNDISCRIMINATED under the flag decay, and the gate reported "a stale
+      # runbook and a broken service are indistinguishable here" -- about the
+      # one step where the answer was obvious. That verdict was CORRECT and the
+      # runbook was wrong: a step nobody declared an interface for cannot be
+      # attributed, and the honest repair is to declare it, not to soften the
+      # classifier into calling silence a pass.
+      probe: "python3 scripts/observe.py --help 2>/dev/null | grep -oE '\\-\\-[a-z][a-z-]+' | sort -u"
+      flags_used: ["--what"]
+    postcondition:
+      probe: "python3 scripts/observe.py --what trend --seconds 6"
+      expect: "o['processed_delta'] > 0 and o['queue_delta'] <= 0"
+      timeout_s: 35
+      says: >
+        Jobs are completing again and the backlog is no longer growing. Not
+        "the container is up" -- work is moving.

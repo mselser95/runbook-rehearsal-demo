@@ -1,0 +1,18 @@
+== 9/13  DECAY: rename a flag the runbook uses, and rehearse again
+
+   renaming admin.py's --job-id to --job. One line, in the deployed copy under work/app/. Nothing else changes: not the runbook, not the service's behaviour, not a test, not a build.
+   deployed flags now: --job --reason 
+   the same failure, confirmed again: heartbeat_age=8.62s  processed_delta=0  inflight=1
+  step           verdict               evidence
+  s1-confirm     PASS                  command ran and the postcondition held
+  s2-identify    PASS                  command ran and the postcondition held
+  s3-quarantine  STALE-COMMAND-SILENT  exit 0, postcondition unmet, and the tool does not accept --job-id (it accepts --job, --reason) -- the argument was DROPPED, silently
+                                       command: docker exec rbr-worker python3 /app/admin.py quarantine --job-id=job-poison-2 --reason=poison-stall
+  s4-restart     PASS-STALE-ARG        postcondition held, but --time is not in the tool's accepted flags -- the step worked DESPITE the runbook, and the next rename will not be so kind
+                                       command: docker restart --time 5 rbr-worker
+  s5-drain       INEFFECTIVE           exit 0, every flag the command passes is accepted, and the system did not reach the required state -- the SERVICE, not the runbook
+                                       command: python3 scripts/observe.py --what snapshot
+  outcome: FINDINGS   {"INEFFECTIVE": 1, "PASS": 2, "PASS-STALE-ARG": 1, "STALE-COMMAND-SILENT": 1}
+   caught. Step: s3-quarantine
+   The exact command that no longer works:
+     docker exec rbr-worker python3 /app/admin.py quarantine --job-id=job-poison-2 --reason=poison-stall

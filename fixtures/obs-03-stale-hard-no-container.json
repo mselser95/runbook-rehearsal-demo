@@ -1,0 +1,22 @@
+{
+  "command": "docker exec rbr-wrkr python3 /app/admin.py inflight --format=json",
+  "expected_verdict": "STALE-COMMAND-HARD",
+  "flags_used": [
+    "--job-id",
+    "--reason"
+  ],
+  "has_postcondition": true,
+  "interface_flags": [
+    "--job-id",
+    "--reason"
+  ],
+  "interface_probed": true,
+  "note": "the container was renamed. The EASY decay: it exits non-zero and names the thing that is gone.",
+  "postcondition_met": false,
+  "postcondition_polls": 1,
+  "probe_ok": true,
+  "rc": 1,
+  "stderr": "Error response from daemon: No such container: rbr-wrkr\n",
+  "stdout": "",
+  "step": "s3-quarantine"
+}

@@ -1,0 +1,22 @@
+{
+  "command": "docker exec rbr-worker python3 /app/admin.py quarantine --job-id=job-abc --reason=poison-stall",
+  "expected_verdict": "COMMAND-FAILED",
+  "flags_used": [
+    "--job-id",
+    "--reason"
+  ],
+  "has_postcondition": true,
+  "interface_flags": [
+    "--job-id",
+    "--reason"
+  ],
+  "interface_probed": true,
+  "note": "non-zero, and nothing in the output says anything is absent. That is the service, and calling it a stale runbook would send the operator to edit a document while the incident continues.",
+  "postcondition_met": false,
+  "postcondition_polls": 1,
+  "probe_ok": true,
+  "rc": 3,
+  "stderr": "admin.py: the store refused the command: READONLY You can't write against a read only replica.\n",
+  "stdout": "",
+  "step": "s3-quarantine"
+}

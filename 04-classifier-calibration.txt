@@ -1,0 +1,16 @@
+== 4/13  CALIBRATION: the verdict classifier on cases whose answers are known
+
+  case                               expected               got                    
+  obs-01-pass-clean.json             PASS                   PASS                   
+  obs-02-pass-after-poll.json        PASS                   PASS                   
+  obs-03-stale-hard-no-container.jso STALE-COMMAND-HARD     STALE-COMMAND-HARD     
+  obs-04-stale-hard-unknown-subcomma STALE-COMMAND-HARD     STALE-COMMAND-HARD     
+  obs-05-stale-silent-renamed-flag.j STALE-COMMAND-SILENT   STALE-COMMAND-SILENT   
+  obs-06-ineffective-service-broken. INEFFECTIVE            INEFFECTIVE            
+  obs-07-command-failed-store-refuse COMMAND-FAILED         COMMAND-FAILED         
+  obs-08-no-postcondition.json       NO-POSTCONDITION       NO-POSTCONDITION       
+  obs-09-unchecked-probe-failed.json UNCHECKED              UNCHECKED              
+  obs-10-undiscriminated.json        UNDISCRIMINATED        UNDISCRIMINATED        
+  obs-11-pass-stale-arg.json         PASS-STALE-ARG         PASS-STALE-ARG         
+  11/11 as expected, 0 mismatches
+   zero cases exits 2, not 0 -- 'checked nothing' and 'found nothing' are different answers

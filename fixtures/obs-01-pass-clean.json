@@ -1,0 +1,22 @@
+{
+  "command": "docker exec rbr-worker python3 /app/admin.py quarantine --job-id=job-abc --reason=poison-stall",
+  "expected_verdict": "PASS",
+  "flags_used": [
+    "--job-id",
+    "--reason"
+  ],
+  "has_postcondition": true,
+  "interface_flags": [
+    "--job-id",
+    "--reason"
+  ],
+  "interface_probed": true,
+  "note": "the ordinary case. If this did not classify PASS nothing below means anything.",
+  "postcondition_met": true,
+  "postcondition_polls": 1,
+  "probe_ok": true,
+  "rc": 0,
+  "stderr": "",
+  "stdout": "quarantined=1 reason=poison-stall\n",
+  "step": "s3-quarantine"
+}

@@ -1,0 +1,19 @@
+{
+  "command": "docker exec rbr-worker python3 /app/admin.py quarantine --job-id=job-abc --reason=poison-stall",
+  "expected_verdict": "UNDISCRIMINATED",
+  "flags_used": [
+    "--job-id",
+    "--reason"
+  ],
+  "has_postcondition": true,
+  "interface_flags": [],
+  "interface_probed": false,
+  "note": "exit 0, postcondition unmet, and the step declares no interface probe. The honest answer is that this record cannot tell obs-05 from obs-06, and saying so is a finding about the runbook.",
+  "postcondition_met": false,
+  "postcondition_polls": 15,
+  "probe_ok": true,
+  "rc": 0,
+  "stderr": "",
+  "stdout": "quarantined=0 reason=poison-stall\n",
+  "step": "s3-quarantine"
+}

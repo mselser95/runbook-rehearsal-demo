@@ -1,0 +1,149 @@
+{
+  "cadence_days": 92,
+  "citations": {
+    "checked": 7,
+    "dead": 0,
+    "results": [
+      {
+        "detail": "present in the live scrape",
+        "id": "rbr_queue_depth",
+        "kind": "metric",
+        "resolves": true
+      }
+    ]
+  },
+  "decline": {
+    "expires": "2026-03-01T00:00:00Z",
+    "owner": "platform-oncall",
+    "reason": "temporary"
+  },
+  "evidence": {
+    "completed_at": "2026-08-20T10:00:00Z",
+    "duration_s": 61.0,
+    "induced_failure": {
+      "confirmed": true,
+      "method": "direct-observation",
+      "observations": [
+        {
+          "detail": "rbr_worker_heartbeat_seconds age 31.4s",
+          "name": "heartbeat frozen"
+        },
+        {
+          "detail": "rbr_jobs_processed_total delta 0 over 8s",
+          "name": "processed flat"
+        },
+        {
+          "detail": "rbr_queue_depth 1 -> 9",
+          "name": "queue climbing"
+        }
+      ]
+    },
+    "mode": "postconditions-asserted",
+    "null_arm": {
+      "detail": "after 70s with no procedure the queue was still climbing",
+      "duration_s": 70.0,
+      "recovered_without_procedure": false
+    },
+    "outcome": "ALL-STEPS-PASSED",
+    "runbook_id": "queue-wedged",
+    "runbook_sha256": "a1b2c3d4e5f60718293a4b5c6d7e8f90112233445566778899aabbccddeeff00",
+    "started_at": "2026-08-20T09:58:00Z",
+    "steps": [
+      {
+        "command": "docker exec rbr-worker true",
+        "has_postcondition": true,
+        "postcondition_met": true,
+        "rc": 0,
+        "step": "s1",
+        "verdict": "PASS"
+      },
+      {
+        "command": "docker exec rbr-worker true",
+        "has_postcondition": true,
+        "postcondition_met": true,
+        "rc": 0,
+        "step": "s2",
+        "verdict": "PASS"
+      },
+      {
+        "command": "docker exec rbr-worker true",
+        "has_postcondition": true,
+        "postcondition_met": true,
+        "rc": 0,
+        "step": "s3",
+        "verdict": "PASS"
+      },
+      {
+        "command": "docker exec rbr-worker true",
+        "has_postcondition": true,
+        "postcondition_met": true,
+        "rc": 0,
+        "step": "s4",
+        "verdict": "PASS"
+      },
+      {
+        "command": "docker exec rbr-worker true",
+        "has_postcondition": true,
+        "postcondition_met": true,
+        "rc": 0,
+        "step": "s5",
+        "verdict": "PASS"
+      }
+    ],
+    "time_to_recovery_s": 61.0
+  },
+  "expect": "FAIL",
+  "now": "2026-08-28T12:00:00Z",
+  "runbook": {
+    "id": "queue-wedged",
+    "steps": [
+      {
+        "command": "docker exec rbr-worker true",
+        "id": "s1",
+        "intent": "...",
+        "postcondition": {
+          "expect": "o['queue'] >= 0",
+          "timeout_s": 10
+        }
+      },
+      {
+        "command": "docker exec rbr-worker true",
+        "id": "s2",
+        "intent": "...",
+        "postcondition": {
+          "expect": "o['queue'] >= 0",
+          "timeout_s": 10
+        }
+      },
+      {
+        "command": "docker exec rbr-worker true",
+        "id": "s3",
+        "intent": "...",
+        "postcondition": {
+          "expect": "o['queue'] >= 0",
+          "timeout_s": 10
+        }
+      },
+      {
+        "command": "docker exec rbr-worker true",
+        "id": "s4",
+        "intent": "...",
+        "postcondition": {
+          "expect": "o['queue'] >= 0",
+          "timeout_s": 10
+        }
+      },
+      {
+        "command": "docker exec rbr-worker true",
+        "id": "s5",
+        "intent": "...",
+        "postcondition": {
+          "expect": "o['queue'] >= 0",
+          "timeout_s": 10
+        }
+      }
+    ]
+  },
+  "runbook_sha256": "a1b2c3d4e5f60718293a4b5c6d7e8f90112233445566778899aabbccddeeff00",
+  "why": "a decline that expired in March: a permanent silent exemption"
+}

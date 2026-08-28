@@ -1,0 +1,16 @@
+{
+  "command": "docker restart --time 5 rbr-worker",
+  "expected_verdict": "PASS",
+  "flags_used": [],
+  "has_postcondition": true,
+  "interface_flags": [],
+  "interface_probed": false,
+  "note": "the postcondition became true on the 7th poll. `docker restart` returned ACCEPTANCE at poll 1; the consumer was back in its loop at poll 7. A harness that read the exit code would have called this PASS six seconds early and, on a slower machine, called the next step's failure a mystery.",
+  "postcondition_met": true,
+  "postcondition_polls": 7,
+  "probe_ok": true,
+  "rc": 0,
+  "stderr": "",
+  "stdout": "rbr-worker\n",
+  "step": "s4-restart"
+}

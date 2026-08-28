@@ -1,0 +1,7 @@
+== 1/13  Preflight: tools, pins, ports, and a clean slate that is only OURS
+
+   docker  : 29.3.1
+   python3 : Python 3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]
+   redis   : redis:7.4.2   sha256:fbdbaea47b9ae4ecc2082ecdb4e1cea81e32176ffb1dcf643d422ad07427e5d9
+   python  : python:3.12.9-slim-bookworm   sha256:48a11b7ba705fd53bf15248d1f94d36c39549903c5d59edcfa2f3f84126e7b44
+   ports 7931-7932 free; 0 rbr-* containers present; 38 other container(s) on this daemon, none of them touched

@@ -1,0 +1,21 @@
+{
+  "command": "docker exec rbr-worker python3 /app/admin.py quarantine --job-id=job-abc --reason=poison-stall",
+  "expected_verdict": "PASS-STALE-ARG",
+  "flags_used": [
+    "--job-id",
+    "--reason"
+  ],
+  "has_postcondition": true,
+  "interface_flags": [
+    "--job-id"
+  ],
+  "interface_probed": true,
+  "note": "THE NEGATIVE DIRECTION. `--reason` is not accepted any more, and the step still reached its postcondition. If a missing flag alone meant STALE, this would be a false red -- and a rehearsal that cries wolf gets widened until it is gone.",
+  "postcondition_met": true,
+  "postcondition_polls": 1,
+  "probe_ok": true,
+  "rc": 0,
+  "stderr": "",
+  "stdout": "quarantined=1 reason=poison-stall\n",
+  "step": "s3-quarantine"
+}

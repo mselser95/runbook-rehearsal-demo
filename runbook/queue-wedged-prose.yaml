@@ -1,0 +1,48 @@
+# The SAME runbook, converted from prose the way it actually gets converted.
+#
+# Somebody takes the wiki page, copies each bullet into a `command:` field,
+# ticks the "runbooks are now executable" box, and ships it. Every command here
+# is correct. Every command here exits 0. Nothing here asserts a single fact
+# about the system, so running all five of them end to end is compatible with
+# the service being exactly as broken at the end as it was at the start -- and
+# the harness, having nothing to check, reports five green steps.
+#
+# This file is the `no-postconditions` control. It is not a strawman: it is the
+# most common form a "tested runbook" takes, and the only thing separating it
+# from `queue-wedged.yaml` is the `postcondition:` block.
+#
+# Note in particular s3: it passes `--job-id=` with NOTHING after it, because
+# the prose said "quarantine the job" and nobody wired the id through. The tool
+# quarantines zero jobs, prints `quarantined=0`, and exits 0.
+
+id: queue-wedged-prose
+title: "rbr-worker wedged (prose, scripted naively)"
+owner: platform-oncall
+severity: sev2
+
+cites:
+  - kind: metric
+    id: rbr_queue_depth
+  - kind: doc
+    id: runbook/references.md#deadletter-policy
+
+steps:
+  - id: s1-look
+    intent: "Look at the queue."
+    command: "python3 scripts/observe.py --what snapshot"
+
+  - id: s2-look-inflight
+    intent: "See what is stuck."
+    command: "docker exec rbr-worker python3 /app/admin.py inflight --format=json"
+
+  - id: s3-quarantine
+    intent: "Quarantine the poison job."
+    command: "docker exec rbr-worker python3 /app/admin.py quarantine --job-id= --reason=poison-stall"
+
+  - id: s4-restart
+    intent: "Restart the consumer."
+    command: "docker restart --time 5 rbr-worker"
+
+  - id: s5-done
+    intent: "Check it is better."
+    command: "python3 scripts/observe.py --what snapshot"

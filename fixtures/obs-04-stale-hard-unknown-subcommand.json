@@ -1,0 +1,22 @@
+{
+  "command": "docker exec rbr-worker python3 /app/admin.py quarantne --job-id=job-abc",
+  "expected_verdict": "STALE-COMMAND-HARD",
+  "flags_used": [
+    "--job-id",
+    "--reason"
+  ],
+  "has_postcondition": true,
+  "interface_flags": [
+    "--job-id",
+    "--reason"
+  ],
+  "interface_probed": true,
+  "note": "the subcommand was renamed or never existed.",
+  "postcondition_met": false,
+  "postcondition_polls": 1,
+  "probe_ok": true,
+  "rc": 2,
+  "stderr": "admin.py: unknown subcommand 'quarantne'\n",
+  "stdout": "",
+  "step": "s3-quarantine"
+}

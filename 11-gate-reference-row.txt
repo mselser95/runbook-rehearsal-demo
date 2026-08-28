@@ -1,0 +1,24 @@
+== 11/13  The gate: a reference runbook_rehearsal row over this run's own evidence
+
+   over the round-1 evidence (the runbook as it was, before the decay):
+  runbook-citations-resolve          PASS  7/7 citations resolve
+  runbook-executable                 PASS  5 steps, each with a command and a postcondition
+  runbook-rehearsal-fresh            PASS  last rehearsal 0 day(s) ago (cadence 92)
+  runbook-rehearsal-subject          PASS  the record rehearses THIS runbook (sha256 13c4bba06879)
+  runbook-rehearsal-selfcheck        PASS  failure induced and confirmed by 4 direct observations: heartbeat frozen; nothing completing; backlog climbing; work claimed and uncompleted
+  runbook-rehearsal-attribution      PASS  null arm of 65s vs recovery in 20.2s: still broken without the procedure
+  runbook-rehearsal-discriminated    PASS  5 steps, each with an attributed verdict
+  runbook-rehearsal-outcome          PASS  5/5 steps reached their postcondition (s4-restart carry a dead argument -- a warning, not a failure)
+   
+   over the round-2 evidence (the same runbook, one flag renamed under it):
+  runbook-citations-resolve          PASS  7/7 citations resolve
+  runbook-executable                 PASS  5 steps, each with a command and a postcondition
+  runbook-rehearsal-fresh            PASS  last rehearsal 0 day(s) ago (cadence 92)
+  runbook-rehearsal-subject          PASS  the record rehearses THIS runbook (sha256 13c4bba06879)
+  runbook-rehearsal-selfcheck        PASS  failure induced and confirmed by 3 direct observations: heartbeat frozen; nothing completing; backlog climbing
+  runbook-rehearsal-attribution      PASS  null arm of 65s vs recovery in n/a: still broken without the procedure (this rehearsal did not recover the system, so there is no recovery time to cover)
+  runbook-rehearsal-discriminated    PASS  5 steps, each with an attributed verdict
+  runbook-rehearsal-outcome          FAIL  the runbook does not work: s3-quarantine=STALE-COMMAND-SILENT; s5-drain=INEFFECTIVE
+   
+   and over the 21 fixtures, whose verdicts are known before the row is run:
+   21 fixtures, 0 mismatch(es)

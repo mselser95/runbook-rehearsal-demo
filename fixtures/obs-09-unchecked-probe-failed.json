@@ -1,0 +1,23 @@
+{
+  "command": "docker exec rbr-worker python3 /app/admin.py quarantine --job-id=job-abc --reason=poison-stall",
+  "expected_verdict": "UNCHECKED",
+  "flags_used": [
+    "--job-id",
+    "--reason"
+  ],
+  "has_postcondition": true,
+  "interface_flags": [
+    "--job-id",
+    "--reason"
+  ],
+  "interface_probed": true,
+  "note": "the OBSERVER is down. There is no observation, so there is no verdict -- and reporting PASS or FAIL here would be inventing one.",
+  "postcondition_met": false,
+  "postcondition_polls": 1,
+  "probe_error": "observe.py: [Errno 61] Connection refused",
+  "probe_ok": false,
+  "rc": 0,
+  "stderr": "",
+  "stdout": "quarantined=1 reason=poison-stall\n",
+  "step": "s3-quarantine"
+}

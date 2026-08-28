@@ -1,0 +1,57 @@
+$ RBR_CONTROL=dead-citation ./run-demo.sh    # exits 1
+
+
+== 1/13  Preflight: tools, pins, ports, and a clean slate that is only OURS
+   docker  : 29.3.1
+   python3 : Python 3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]
+   redis   : redis:7.4.2   sha256:fbdbaea47b9ae4ecc2082ecdb4e1cea81e32176ffb1dcf643d422ad07427e5d9
+   python  : python:3.12.9-slim-bookworm   sha256:48a11b7ba705fd53bf15248d1f94d36c39549903c5d59edcfa2f3f84126e7b44
+   ports 7931-7932 free; 0 rbr-* containers present; 38 other container(s) on this daemon, none of them touched
+
+   RBR_CONTROL=dead-citation -- this is a NEGATIVE run and is expected to exit non-zero.
+
+== 2/13  The service, and a CALIBRATION of the observer on a healthy system
+   3 containers on network rbr-net; poison timeout = 0s
+   healthy baseline over 6s: processed_delta=6 (>0)   heartbeat_age=0.27s (<3)   queue=0   series published=6
+   the observer distinguishes a working consumer from a wedged one in the direction where the answer is already known
+
+== 3/13  What the policy asks for, and what checks it today
+   tier-policy.yaml:758:  runbooks: { required: true, exercise_cadence: quarterly }
+   dimensions.md:542:runbooks tested or stale.
+   verify-standard.sh sha256 7337af82539e8cfebdeb3e186573539785b46357a3e8c3115ccafe81efd5b38b
+     59 distinct rows; 'runbook-citations-resolve' appears 5 times -- HALF the §10 Row question IS checked
+     grep -ci rehears        -> 0
+     grep -ci exercise_cadence -> 0
+     so: the citations half of §10's Row line is enforced, and the EXERCISE half is enforced by nothing
+
+== 4/13  CALIBRATION: the verdict classifier on cases whose answers are known
+  case                               expected               got                    
+  obs-01-pass-clean.json             PASS                   PASS                   
+  obs-02-pass-after-poll.json        PASS                   PASS                   
+  obs-03-stale-hard-no-container.jso STALE-COMMAND-HARD     STALE-COMMAND-HARD     
+  obs-04-stale-hard-unknown-subcomma STALE-COMMAND-HARD     STALE-COMMAND-HARD     
+  obs-05-stale-silent-renamed-flag.j STALE-COMMAND-SILENT   STALE-COMMAND-SILENT   
+  obs-06-ineffective-service-broken. INEFFECTIVE            INEFFECTIVE            
+  obs-07-command-failed-store-refuse COMMAND-FAILED         COMMAND-FAILED         
+  obs-08-no-postcondition.json       NO-POSTCONDITION       NO-POSTCONDITION       
+  obs-09-unchecked-probe-failed.json UNCHECKED              UNCHECKED              
+  obs-10-undiscriminated.json        UNDISCRIMINATED        UNDISCRIMINATED        
+  obs-11-pass-stale-arg.json         PASS-STALE-ARG         PASS-STALE-ARG         
+  11/11 as expected, 0 mismatches
+   zero cases exits 2, not 0 -- 'checked nothing' and 'found nothing' are different answers
+
+== 5/13  The runbook, and whether its citations RESOLVE
+   runbook/queue-wedged.yaml  sha256 13c4bba06879f2e2f54f10cdc52790e61d173c6290e9e6a09fcade7504b01fc0
+   5 steps, 5 of them with a postcondition -- the part that makes a rehearsal able to fail
+   RBR_CONTROL=dead-citation: the #who-to-page anchor was removed from references.md and the consumer no longer publishes rbr_deadletter_depth
+   scraped 5 series from the RUNNING service
+  metric  rbr_queue_depth                                OK     present in the live scrape
+  metric  rbr_jobs_processed_total                       OK     present in the live scrape
+  metric  rbr_worker_heartbeat_seconds                   OK     present in the live scrape
+  metric  rbr_deadletter_depth                           DEAD   the running service publishes no such series (5 series scraped)
+  doc     runbook/references.md#queue-keys               OK     anchor declared in runbook/references.md
+  doc     runbook/references.md#deadletter-policy        OK     anchor declared in runbook/references.md
+  doc     runbook/references.md#who-to-page              DEAD   runbook/references.md exists but declares no anchor 'who-to-page'
+  7 citations checked, 2 dead
+
+!! RBR_CONTROL=dead-citation: 2 of 7 citations do not resolve. The runbook is unchanged and now points at a metric the service does not publish and an anchor that no longer exists. NOT PROVEN: that a runbook whose citations resolve is correct -- this control only shows the check is real.

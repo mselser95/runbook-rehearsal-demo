@@ -1,0 +1,54 @@
+$ ./teardown.sh                      # after a validated run
+container rbr-redis: removed
+container rbr-worker: removed
+container rbr-producer: removed
+network rbr-net: removed
+scratch work dir: removed
+remaining rbr-* containers: 0   rbr-* networks: 0   rbr-* volumes: 0   work dirs: 0   listeners on 7931-7932: 0
+other containers on this daemon, untouched: 38
+done
+TEARDOWN_EXIT=0
+
+$ ./teardown.sh                      # again: idempotent, and safe on a machine that never ran the demo
+container rbr-redis: not present
+container rbr-worker: not present
+container rbr-producer: not present
+network rbr-net: not present
+scratch work dir: not present
+remaining rbr-* containers: 0   rbr-* networks: 0   rbr-* volumes: 0   work dirs: 0   listeners on 7931-7932: 0
+other containers on this daemon, untouched: 36
+done
+TEARDOWN_EXIT=0
+
+# The "other containers" number moves between the two runs (38 -> 36) because
+# unrelated stacks on this laptop start and stop. It is REPORTED and never acted
+# on: the teardown's only job is its own prefix, and a count of other people's
+# containers is context, not a target.
+
+$ RBR_PLANT=1 ./teardown.sh          # MUTATION: plant a stray, prove the count catches it
+PLANTED a stray container rbr-stray-planted (RBR_PLANT=1)
+container rbr-redis: not present
+container rbr-worker: not present
+container rbr-producer: not present
+network rbr-net: not present
+scratch work dir: not present
+remaining rbr-* containers: 1   rbr-* networks: 0   rbr-* volumes: 0   work dirs: 0   listeners on 7931-7932: 0
+other containers on this daemon, untouched: 40
+teardown INCOMPLETE
+TEARDOWN_EXIT=1
+
+# The stray is not one of the three names the script removes, and the count
+# still finds it -- because the count is over the `rbr-` PREFIX and not over the
+# list of things the script knew about. A teardown that counted only what it had
+# just deleted would report zero survivors with one running.
+
+$ docker rm -f rbr-stray-planted && ./teardown.sh    # and back to zero
+container rbr-redis: not present
+container rbr-worker: not present
+container rbr-producer: not present
+network rbr-net: not present
+scratch work dir: not present
+remaining rbr-* containers: 0   rbr-* networks: 0   rbr-* volumes: 0   work dirs: 0   listeners on 7931-7932: 0
+other containers on this daemon, untouched: 40
+done
+TEARDOWN_EXIT=0

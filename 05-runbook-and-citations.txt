@@ -1,0 +1,13 @@
+== 5/13  The runbook, and whether its citations RESOLVE
+
+   runbook/queue-wedged.yaml  sha256 13c4bba06879f2e2f54f10cdc52790e61d173c6290e9e6a09fcade7504b01fc0
+   5 steps, 5 of them with a postcondition -- the part that makes a rehearsal able to fail
+   scraped 6 series from the RUNNING service
+  metric  rbr_queue_depth                                OK     present in the live scrape
+  metric  rbr_jobs_processed_total                       OK     present in the live scrape
+  metric  rbr_worker_heartbeat_seconds                   OK     present in the live scrape
+  metric  rbr_deadletter_depth                           OK     present in the live scrape
+  doc     runbook/references.md#queue-keys               OK     anchor declared in runbook/references.md
+  doc     runbook/references.md#deadletter-policy        OK     anchor declared in runbook/references.md
+  doc     runbook/references.md#who-to-page              OK     anchor declared in runbook/references.md
+  7 citations checked, 0 dead

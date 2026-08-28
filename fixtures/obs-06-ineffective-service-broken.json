@@ -1,0 +1,22 @@
+{
+  "command": "docker exec rbr-worker python3 /app/admin.py quarantine --job-id=job-abc --reason=poison-stall",
+  "expected_verdict": "INEFFECTIVE",
+  "flags_used": [
+    "--job-id",
+    "--reason"
+  ],
+  "has_postcondition": true,
+  "interface_flags": [
+    "--job-id",
+    "--reason"
+  ],
+  "interface_probed": true,
+  "note": "same visible symptom as obs-05 -- a step that did not reach its postcondition -- and the opposite cause. Every flag the command passes is accepted, so the runbook is right and the service is not.",
+  "postcondition_met": false,
+  "postcondition_polls": 15,
+  "probe_ok": true,
+  "rc": 0,
+  "stderr": "",
+  "stdout": "quarantined=1 reason=poison-stall\n",
+  "step": "s3-quarantine"
+}

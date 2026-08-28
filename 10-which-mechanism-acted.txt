@@ -1,0 +1,27 @@
+== 10/13  WHICH MECHANISM ACTED: two decays, one symptom, opposite causes
+
+   Step s3-quarantine exited 0, printed a cheerful line, and did not reach its postcondition. That is ALSO what a broken service looks like. Two direct observations separate them.
+   
+     observation 1 -- the tool's own declared interface:
+       accepted: --job --reason 
+       passed by the runbook: --job-id --reason
+     observation 2 -- the tool's audit of what it PARSED:
+       {"cmd":"quarantine","parsed":{"job":null,"reason":"poison-stall"},"result":{"quarantined":0},"ts":1787946563.939}
+     the reason landed; the job id did not. The argument was DROPPED, not refused.
+   
+   Now the OTHER cause, with the runbook untouched: revert the flag rename and
+   change where the tool WRITES (rbr:deadletter -> rbr:deadletter:v2), which is a
+   service change, not a runbook change.
+   deployed flags now: --job-id --reason   (the runbook's flags are accepted again)
+  step           verdict               evidence
+  s2-identify    PASS                  command ran and the postcondition held
+  s3-quarantine  INEFFECTIVE           exit 0, every flag the command passes is accepted, and the system did not reach the required state -- the SERVICE, not the runbook
+                                       command: docker exec rbr-worker python3 /app/admin.py quarantine --job-id=job-poison-2 --reason=poison-stall
+  outcome: FINDINGS   {"INEFFECTIVE": 1, "PASS": 1}
+   round 3, s3-quarantine verdict: INEFFECTIVE
+     audit: {"cmd":"quarantine","parsed":{"job_id":"job-poison-2","reason":"poison-stall"},"result":{"quarantined":1},"ts":1787946620.988}
+     the tool was told the right thing, DID it, reported quarantined=1, and the state the runbook checks did not change.
+   
+     same symptom (exit 0, postcondition unmet), opposite verdicts:
+       round 2  STALE-COMMAND-SILENT   flag absent from the tool's interface   -> fix the RUNBOOK
+       round 3  INEFFECTIVE            every flag accepted, audit shows it acted -> fix the SERVICE

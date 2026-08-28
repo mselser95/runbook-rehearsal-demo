@@ -1,0 +1,38 @@
+== 13/13  What was proven
+
+
+  A runbook written as five commands with five postconditions was REHEARSED
+  against a failure that was confirmed, by direct observation, to have taken
+  effect -- and against a null arm that showed the system does not recover on
+  its own.
+
+    the failure               a consumer wedged on a poison job
+    confirmed by              4 observations of the service (heartbeat frozen,
+                              nothing completing, backlog climbing, work claimed)
+    the null arm              65s, no procedure, still broken
+    the procedure             5 steps, recovery in 20.2s
+    then one flag renamed     admin.py --job-id -> --job, one line
+    the rehearsal             s3-quarantine: STALE-COMMAND-SILENT, exit 0, nothing quarantined
+    which mechanism           the tool's flag manifest and its parse audit, both
+                              read directly; not inferred from an exit code
+    the counter-case          the same symptom from a SERVICE change classified
+                              INEFFECTIVE, on the same runbook, in the same run
+
+  Nothing here required kubernetes, a cloud, or a paid service. The whole
+  mechanism is three pinned containers and a YAML file with postconditions in it.
+
+  The controls, each of which runs this entire pipeline and then refuses:
+
+    RBR_CONTROL=no-breakage        the failure was not induced; the runbook was
+                                   rehearsed against a healthy system
+    RBR_CONTROL=no-postconditions  five correct commands, five exit codes of 0,
+                                   ALL-STEPS-PASSED, service still down
+    RBR_CONTROL=dead-citation      §10's own Row question, shown failing
+    RBR_CONTROL=self-healing       PROMOTED: the failure heals itself and every
+                                   step passes having caused nothing
+    RBR_CONTROL=stale-record       fresh in time, about a different revision
+    RBR_CONTROL=decay-undetected   the success assertion, mutated, shown to be
+                                   the thing that catches the decay
+
+  ./teardown.sh removes the three containers and the network, and COUNTS what
+  survives.

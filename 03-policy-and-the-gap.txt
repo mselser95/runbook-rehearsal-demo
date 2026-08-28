@@ -1,0 +1,9 @@
+== 3/13  What the policy asks for, and what checks it today
+
+   tier-policy.yaml:758:  runbooks: { required: true, exercise_cadence: quarterly }
+   dimensions.md:542:runbooks tested or stale.
+   verify-standard.sh sha256 7337af82539e8cfebdeb3e186573539785b46357a3e8c3115ccafe81efd5b38b
+     59 distinct rows; 'runbook-citations-resolve' appears 5 times -- HALF the §10 Row question IS checked
+     grep -ci rehears        -> 0
+     grep -ci exercise_cadence -> 0
+     so: the citations half of §10's Row line is enforced, and the EXERCISE half is enforced by nothing
